@@ -8,6 +8,9 @@
 import SwiftUI
 
 struct ContentView: View {
+    // MARK: - Constants
+    private let demoIconSize: CGFloat = 64
+    
     // States para animaciones clásicas
     @State private var isAnimatingScale = false
     @State private var isAnimatingRotation = false
@@ -63,9 +66,12 @@ struct ContentView: View {
             HStack(spacing: 8) {
                 ForEach(0..<pages.count, id: \.self) { idx in
                     Circle()
-                        .fill(idx == currentPage ? Color.primary : Color.secondary.opacity(0.3))
-                        .frame(width: 8, height: 8)
-                        .animation(.easeInOut(duration: 0.2), value: currentPage)
+                        .fill(idx == currentPage ? Color.accentColor : Color.secondary.opacity(0.3))
+                        .frame(
+                            width: idx == currentPage ? 10 : 8,
+                            height: idx == currentPage ? 10 : 8
+                        )
+                        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: currentPage)
                 }
             }
             .padding(.bottom, 12)
@@ -73,19 +79,30 @@ struct ContentView: View {
         .padding(.top, 16)
     }
     
+    // MARK: - Helper Functions
+    
+    @ViewBuilder
+    private func createDemoIcon(_ systemName: String, color: Color) -> some View {
+        Image(systemName: systemName)
+            .font(.system(size: demoIconSize))
+            .foregroundStyle(color)
+    }
+    
     // MARK: - Classic Animation Views
     
     @ViewBuilder
     private func pulsingScaleView() -> some View {
         VStack {
-            Image(systemName: "star.fill")
-                .font(.system(size: 64))
+            createDemoIcon("star.fill", color: .yellow)
                 .scaleEffect(isAnimatingScale ? 1.5 : 1.0)
-                .foregroundStyle(.yellow)
+                .accessibilityLabel("Estrella con animación de escala")
                 .onAppear {
                     withAnimation(.easeInOut(duration: 1).repeatForever(autoreverses: true)) {
                         isAnimatingScale = true
                     }
+                }
+                .onDisappear {
+                    isAnimatingScale = false
                 }
         }
     }
@@ -93,14 +110,16 @@ struct ContentView: View {
     @ViewBuilder
     private func rotatingView() -> some View {
         VStack {
-            Image(systemName: "arrow.2.circlepath")
-                .font(.system(size: 64))
-                .foregroundStyle(.blue)
+            createDemoIcon("arrow.2.circlepath", color: .blue)
                 .rotationEffect(.degrees(isAnimatingRotation ? 360 : 0))
+                .accessibilityLabel("Flecha rotatoria")
                 .onAppear {
                     withAnimation(.linear(duration: 2).repeatForever(autoreverses: false)) {
                         isAnimatingRotation = true
                     }
+                }
+                .onDisappear {
+                    isAnimatingRotation = false
                 }
         }
     }
@@ -108,14 +127,16 @@ struct ContentView: View {
     @ViewBuilder
     private func opacityView() -> some View {
         VStack {
-            Image(systemName: "star.fill")
-                .font(.system(size: 64))
-                .foregroundStyle(.green)
+            createDemoIcon("star.fill", color: .green)
                 .opacity(isAnimatingOpacity ? 0.2 : 1.0)
+                .accessibilityLabel("Estrella con animación de opacidad")
                 .onAppear {
                     withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) {
                         isAnimatingOpacity = true
                     }
+                }
+                .onDisappear {
+                    isAnimatingOpacity = false
                 }
         }
     }
@@ -123,10 +144,10 @@ struct ContentView: View {
     @ViewBuilder
     private func springView() -> some View {
         VStack {
-            Image(systemName: "star.fill")
-                .font(.system(size: 64))
-                .foregroundStyle(.purple)
+            createDemoIcon("star.fill", color: .purple)
                 .scaleEffect(tapScale)
+                .accessibilityLabel("Estrella interactiva")
+                .accessibilityHint("Toca para ver animación con resorte")
                 .onTapGesture {
                     withAnimation(.spring(response: 0.4, dampingFraction: 0.5)) {
                         tapScale = tapScale == 1.0 ? 1.8 : 1.0
@@ -140,30 +161,42 @@ struct ContentView: View {
     @ViewBuilder
     private func scaleUpView() -> some View {
         VStack {
-            Image(systemName: "star.fill")
-                .font(.system(size: 64))
-                .foregroundStyle(.mint)
-                .symbolEffect(.bounce.up, options: .repeating)
+            if #available(iOS 17.0, *) {
+                createDemoIcon("star.fill", color: .mint)
+                    .symbolEffect(.bounce.up, options: .repeating)
+                    .accessibilityLabel("Estrella con efecto bounce")
+            } else {
+                createDemoIcon("star.fill", color: .mint)
+                    .accessibilityLabel("Estrella animada")
+            }
         }
     }
     
     @ViewBuilder
     private func symbolEffectView<T: SymbolEffect>(effect: T, name: String, color: Color) -> some View where T: IndefiniteSymbolEffect {
         VStack {
-            Image(systemName: "star.fill")
-                .font(.system(size: 64))
-                .foregroundStyle(color)
-                .symbolEffect(effect)
+            if #available(iOS 17.0, *) {
+                createDemoIcon("star.fill", color: color)
+                    .symbolEffect(effect)
+                    .accessibilityLabel("Estrella con efecto \(name)")
+            } else {
+                createDemoIcon("star.fill", color: color)
+                    .accessibilityLabel("Estrella animada")
+            }
         }
     }
     
     @ViewBuilder
     private func variableColorView() -> some View {
         VStack {
-            Image(systemName: "wifi")
-                .font(.system(size: 64))
-                .foregroundStyle(.indigo)
-                .symbolEffect(.variableColor.iterative.reversing)
+            if #available(iOS 17.0, *) {
+                createDemoIcon("wifi", color: .indigo)
+                    .symbolEffect(.variableColor.iterative.reversing)
+                    .accessibilityLabel("Icono WiFi con color variable")
+            } else {
+                createDemoIcon("wifi", color: .indigo)
+                    .accessibilityLabel("Icono WiFi")
+            }
         }
         .frame(minHeight: 80)
     }
@@ -172,19 +205,24 @@ struct ContentView: View {
     private func appearDisappearView() -> some View {
         VStack {
             if showAppearSymbol {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 64))
-                    .foregroundStyle(.red)
-                    .symbolEffect(.appear, options: .speed(0.8))
-                    .transition(.opacity.combined(with: .scale))
+                if #available(iOS 17.0, *) {
+                    createDemoIcon("checkmark.circle.fill", color: .red)
+                        .symbolEffect(.appear, options: .speed(0.8))
+                        .transition(.opacity.combined(with: .scale))
+                        .accessibilityLabel("Marca de verificación")
+                } else {
+                    createDemoIcon("checkmark.circle.fill", color: .red)
+                        .transition(.opacity.combined(with: .scale))
+                        .accessibilityLabel("Marca de verificación")
+                }
             } else {
-                Image(systemName: "circle.dashed")
-                    .font(.system(size: 64))
-                    .foregroundStyle(.gray.opacity(0.3))
+                createDemoIcon("circle.dashed", color: .gray.opacity(0.3))
                     .transition(.opacity.combined(with: .scale))
+                    .accessibilityLabel("Círculo vacío")
             }
         }
         .frame(minHeight: 80)
+        .accessibilityHint("Toca para alternar visibilidad")
         .onTapGesture {
             withAnimation(.easeInOut(duration: 0.5)) {
                 showAppearSymbol.toggle()
@@ -195,14 +233,21 @@ struct ContentView: View {
     @ViewBuilder
     private func replaceView() -> some View {
         VStack {
-            Image(systemName: useStarSymbol ? "star.fill" : "heart.fill")
-                .font(.system(size: 64))
-                .foregroundStyle(.pink)
-                .contentTransition(.symbolEffect(.replace))
+            if #available(iOS 17.0, *) {
+                createDemoIcon(useStarSymbol ? "star.fill" : "heart.fill", color: .pink)
+                    .contentTransition(.symbolEffect(.replace))
+                    .accessibilityLabel(useStarSymbol ? "Estrella" : "Corazón")
+            } else {
+                createDemoIcon(useStarSymbol ? "star.fill" : "heart.fill", color: .pink)
+                    .accessibilityLabel(useStarSymbol ? "Estrella" : "Corazón")
+            }
         }
         .frame(minHeight: 80)
+        .accessibilityHint("Toca para cambiar símbolo")
         .onTapGesture {
-            useStarSymbol.toggle()
+            withAnimation(.easeInOut(duration: 0.35)) {
+                useStarSymbol.toggle()
+            }
         }
     }
 }
