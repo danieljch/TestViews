@@ -16,23 +16,43 @@ struct AnimationLibrary {
     
     /// Pulsing scale animation view
     struct PulsingScaleView: View {
-        let iconName: String
-        let color: Color
-        let iconSize: CGFloat
+        private let content: AnyView
         @State private var isAnimating = false
         
+        // Initializer for SF Symbols (original functionality)
         init(iconName: String = "star.fill", color: Color = .yellow, iconSize: CGFloat = 64) {
-            self.iconName = iconName
-            self.color = color
-            self.iconSize = iconSize
+            self.content = AnyView(
+                Image(systemName: iconName)
+                    .font(.system(size: iconSize))
+                    .foregroundStyle(color)
+                    .frame(width: iconSize, height: iconSize)
+            )
+        }
+        
+        // Initializer for asset images (.png, etc.)
+        init(imageName: String, size: CGFloat = 64) {
+            self.content = AnyView(
+                Image(imageName)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: size, height: size)
+            )
+        }
+        
+        // Generic initializer for any Shape
+        init<S: Shape>(shape: S, color: Color, width: CGFloat, height: CGFloat? = nil) {
+            let frameHeight = height ?? width
+            self.content = AnyView(
+                shape
+                    .fill(color)
+                    .frame(width: width, height: frameHeight)
+            )
         }
         
         var body: some View {
-            Image(systemName: iconName)
-                .font(.system(size: iconSize))
-                .foregroundStyle(color)
+            content
                 .scaleEffect(isAnimating ? 1.5 : 1.0)
-                .accessibilityLabel("Icono con animación de escala")
+                .accessibilityLabel("Contenido con animación de escala")
                 .onAppear {
                     withAnimation(.easeInOut(duration: 1).repeatForever(autoreverses: true)) {
                         isAnimating = true
@@ -44,29 +64,55 @@ struct AnimationLibrary {
         }
     }
     
-    /// Continuous rotation animation view
+    /// Rocking rotation animation view
     struct RotatingView: View {
-        let iconName: String
-        let color: Color
-        let iconSize: CGFloat
+        private let content: AnyView
         let duration: Double
+        let angle: Double
         @State private var isAnimating = false
         
-        init(iconName: String = "arrow.2.circlepath", color: Color = .blue, iconSize: CGFloat = 64, duration: Double = 2.0) {
-            self.iconName = iconName
-            self.color = color
-            self.iconSize = iconSize
+        // Initializer for SF Symbols
+        init(iconName: String = "arrow.2.circlepath", color: Color = .blue, iconSize: CGFloat = 64, duration: Double = 2.5, angle: Double = 25.0) {
+            self.content = AnyView(
+                Image(systemName: iconName)
+                    .font(.system(size: iconSize))
+                    .foregroundStyle(color)
+                    .frame(width: iconSize, height: iconSize)
+            )
             self.duration = duration
+            self.angle = angle
+        }
+        
+        // Initializer for asset images
+        init(imageName: String, size: CGFloat = 64, duration: Double = 2.5, angle: Double = 25.0) {
+            self.content = AnyView(
+                Image(imageName)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: size, height: size)
+            )
+            self.duration = duration
+            self.angle = angle
+        }
+        
+        // Generic initializer for any Shape
+        init<S: Shape>(shape: S, color: Color, width: CGFloat, height: CGFloat? = nil, duration: Double = 2.5, angle: Double = 25.0) {
+            let frameHeight = height ?? width
+            self.content = AnyView(
+                shape
+                    .fill(color)
+                    .frame(width: width, height: frameHeight)
+            )
+            self.duration = duration
+            self.angle = angle
         }
         
         var body: some View {
-            Image(systemName: iconName)
-                .font(.system(size: iconSize))
-                .foregroundStyle(color)
-                .rotationEffect(.degrees(isAnimating ? 360 : 0))
-                .accessibilityLabel("Icono rotatorio")
+            content
+                .rotationEffect(.degrees(isAnimating ? angle : -angle))
+                .accessibilityLabel("Contenido con balanceo")
                 .onAppear {
-                    withAnimation(.linear(duration: duration).repeatForever(autoreverses: false)) {
+                    withAnimation(.easeInOut(duration: duration).repeatForever(autoreverses: true)) {
                         isAnimating = true
                     }
                 }
@@ -78,25 +124,47 @@ struct AnimationLibrary {
     
     /// Opacity fade animation view
     struct OpacityFadeView: View {
-        let iconName: String
-        let color: Color
-        let iconSize: CGFloat
+        private let content: AnyView
         let duration: Double
         @State private var isAnimating = false
-        
+
+        // Initializer for SF Symbols
         init(iconName: String = "star.fill", color: Color = .green, iconSize: CGFloat = 64, duration: Double = 0.8) {
-            self.iconName = iconName
-            self.color = color
-            self.iconSize = iconSize
+            self.content = AnyView(
+                Image(systemName: iconName)
+                    .font(.system(size: iconSize))
+                    .foregroundStyle(color)
+                    .frame(width: iconSize, height: iconSize)
+            )
+            self.duration = duration
+        }
+
+        // Initializer for asset images
+        init(imageName: String, size: CGFloat = 64, duration: Double = 0.8) {
+            self.content = AnyView(
+                Image(imageName)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: size, height: size)
+            )
+            self.duration = duration
+        }
+        
+        // Generic initializer for any Shape
+        init<S: Shape>(shape: S, color: Color, width: CGFloat, height: CGFloat? = nil, duration: Double = 0.8) {
+            let frameHeight = height ?? width
+            self.content = AnyView(
+                shape
+                    .fill(color)
+                    .frame(width: width, height: frameHeight)
+            )
             self.duration = duration
         }
         
         var body: some View {
-            Image(systemName: iconName)
-                .font(.system(size: iconSize))
-                .foregroundStyle(color)
+            content
                 .opacity(isAnimating ? 0.2 : 1.0)
-                .accessibilityLabel("Icono con animación de opacidad")
+                .accessibilityLabel("Contenido con animación de opacidad")
                 .onAppear {
                     withAnimation(.easeInOut(duration: duration).repeatForever(autoreverses: true)) {
                         isAnimating = true
@@ -110,29 +178,88 @@ struct AnimationLibrary {
     
     /// Interactive spring scale animation view
     struct SpringScaleView: View {
-        let iconName: String
-        let color: Color
-        let iconSize: CGFloat
+        private let content: AnyView
         let maxScale: CGFloat
         @State private var currentScale: CGFloat = 1.0
         
+        // Initializer for SF Symbols
         init(iconName: String = "star.fill", color: Color = .purple, iconSize: CGFloat = 64, maxScale: CGFloat = 1.8) {
-            self.iconName = iconName
-            self.color = color
-            self.iconSize = iconSize
+            self.content = AnyView(
+                Image(systemName: iconName)
+                    .font(.system(size: iconSize))
+                    .foregroundStyle(color)
+                    .frame(width: iconSize, height: iconSize)
+            )
+            self.maxScale = maxScale
+        }
+        
+        // Initializer for asset images
+        init(imageName: String, size: CGFloat = 64, maxScale: CGFloat = 1.8) {
+            self.content = AnyView(
+                Image(imageName)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: size, height: size)
+            )
+            self.maxScale = maxScale
+        }
+        
+        // Generic initializer for any Shape
+        init<S: Shape>(shape: S, color: Color, width: CGFloat, height: CGFloat? = nil, maxScale: CGFloat = 1.8) {
+            let frameHeight = height ?? width
+            self.content = AnyView(
+                shape
+                    .fill(color)
+                    .frame(width: width, height: frameHeight)
+            )
             self.maxScale = maxScale
         }
         
         var body: some View {
-            Image(systemName: iconName)
-                .font(.system(size: iconSize))
-                .foregroundStyle(color)
+            content
                 .scaleEffect(currentScale)
-                .accessibilityLabel("Icono interactivo")
+                .accessibilityLabel("Contenido interactivo")
                 .accessibilityHint("Toca para ver animación con resorte")
                 .onTapGesture {
                     withAnimation(.spring(response: 0.4, dampingFraction: 0.5)) {
                         currentScale = currentScale == 1.0 ? maxScale : 1.0
+                    }
+                }
+        }
+    }
+    
+    // MARK: - Combined Animations
+    
+    /// A view that creates a twinkling effect by combining scale and opacity animations.
+    struct TwinklingView: View {
+        private let content: AnyView
+        let duration: Double
+        let scale: CGFloat
+        let opacity: Double
+        @State private var isAnimating = false
+        
+        // Initializer for SF Symbols
+        init(iconName: String, color: Color = .yellow, iconSize: CGFloat = 50, duration: Double = 1.5, scale: CGFloat = 0.85, opacity: Double = 0.8) {
+            self.content = AnyView(
+                Image(systemName: iconName)
+                    .font(.system(size: iconSize))
+                    .foregroundStyle(color)
+                    .frame(width: iconSize, height: iconSize)
+            )
+            self.duration = duration
+            self.scale = scale
+            self.opacity = opacity
+        }
+        
+        var body: some View {
+            content
+                .scaleEffect(isAnimating ? scale : 1.0)
+                .opacity(isAnimating ? opacity : 1.0)
+                .onAppear {
+                    // Add a random delay to desynchronize animations
+                    let delay = Double.random(in: 0...duration)
+                    withAnimation(.easeInOut(duration: duration).repeatForever(autoreverses: true).delay(delay)) {
+                        isAnimating = true
                     }
                 }
         }
