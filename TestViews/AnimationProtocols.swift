@@ -12,12 +12,13 @@ import SwiftUI
 /// Protocolo base para todas las animaciones personalizadas
 protocol AnimatableView: View {
     associatedtype Content: View
+    associatedtype ViewType: View
 
     /// Tipo de animación que implementa esta vista
     var animationType: AnimationType { get }
 
     /// Crea la vista con el contenido proporcionado
-    @ViewBuilder func createView(with content: Content) -> some View
+    @ViewBuilder func createView(with content: Content) -> ViewType
 }
 
 /// Tipos de animación disponibles

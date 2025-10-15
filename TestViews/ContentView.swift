@@ -28,6 +28,12 @@ struct ContentView: View {
                 .tabItem {
                     Label("Prototipo", systemImage: "wand.and.stars")
                 }
+
+            // Tab 4: Optimized Prototype View
+            OptimizedPrototypeView()
+                .tabItem {
+                    Label("Optimizado", systemImage: "bolt.fill")
+                }
         }
         .tint(.primary) // Color de acento para las pestañas activas
     }
