@@ -140,63 +140,72 @@ struct ShapesPrototypeView: View {
     }
     
     /// Inicia el ciclo infinito de animaciones: Círculo → Cuadrado → Triángulo → Círculo → ...
+    /// Cada forma aparece exactamente al 50% del crecimiento de la anterior
     private func startInfiniteCycle(for size: CGSize) {
         let targetScale = maxScale(for: size)
+        let halfDuration = animationDuration * 0.5  // 1.5s - momento del 50%
         
         // Resetear el círculo para el nuevo ciclo
         circleScale = 0.01
         circleOpacity = 1.0
         
-        // FASE 1: Círculo comienza a crecer (0% a 100% en 3 segundos)
+        // ═══════════════════════════════════════════════════════════════
+        // CÍRCULO: t=0 → t=3s (duración 3s)
+        // ═══════════════════════════════════════════════════════════════
         withAnimation(.linear(duration: animationDuration)) {
             circleScale = targetScale
         }
         
-        // FASE 2: A la mitad del círculo (50% = 1.5s), aparece el cuadrado
-        DispatchQueue.main.asyncAfter(deadline: .now() + animationDuration * 0.5) {
-            // Resetear y hacer visible el cuadrado
+        // ═══════════════════════════════════════════════════════════════
+        // CUADRADO aparece al 50% del círculo: t=1.5s
+        // CUADRADO dura: t=1.5s → t=4.5s (duración 3s)
+        // ═══════════════════════════════════════════════════════════════
+        DispatchQueue.main.asyncAfter(deadline: .now() + halfDuration) {
             squareScale = 0.01
             squareOpacity = 1.0
             
-            // Comenzar animación del cuadrado (0% a 100% en 3 segundos)
             withAnimation(.linear(duration: animationDuration)) {
                 squareScale = targetScale
             }
         }
         
-        // FASE 2.5: Cuando el círculo llegue al 100% (3s), ocultarlo
+        // Círculo desaparece al 100%: t=3s
         DispatchQueue.main.asyncAfter(deadline: .now() + animationDuration) {
             circleOpacity = 0.0
         }
         
-        // FASE 3: A la mitad del cuadrado (50% desde su inicio = 3s totales), aparece el triángulo
-        DispatchQueue.main.asyncAfter(deadline: .now() + animationDuration + animationDuration * 0.5) {
-            // Resetear y hacer visible el triángulo
+        // ═══════════════════════════════════════════════════════════════
+        // TRIÁNGULO aparece al 50% del cuadrado: t=1.5s + 1.5s = t=3s
+        // TRIÁNGULO dura: t=3s → t=6s (duración 3s)
+        // ═══════════════════════════════════════════════════════════════
+        DispatchQueue.main.asyncAfter(deadline: .now() + halfDuration + halfDuration) {
             triangleScale = 0.01
             triangleOpacity = 1.0
             
-            // Comenzar animación del triángulo (0% a 100% en 3 segundos)
             withAnimation(.linear(duration: animationDuration)) {
                 triangleScale = targetScale
             }
         }
         
-        // FASE 3.5: Cuando el cuadrado llegue al 100% (4.5s totales), ocultarlo
-        DispatchQueue.main.asyncAfter(deadline: .now() + animationDuration + animationDuration) {
+        // Cuadrado desaparece al 100%: t=1.5s + 3s = t=4.5s
+        DispatchQueue.main.asyncAfter(deadline: .now() + halfDuration + animationDuration) {
             squareOpacity = 0.0
         }
         
-        // FASE 4: A la mitad del triángulo (50% desde su inicio = 4.5s totales), vuelve a aparecer el círculo
-        DispatchQueue.main.asyncAfter(deadline: .now() + animationDuration + animationDuration + animationDuration * 0.5) {
-            // Incrementar el contador de ciclos para alternar colores
+        // ═══════════════════════════════════════════════════════════════
+        // CÍRCULO reaparece al 50% del triángulo: t=3s + 1.5s = t=4.5s
+        // Nuevo ciclo con colores invertidos
+        // ═══════════════════════════════════════════════════════════════
+        DispatchQueue.main.asyncAfter(deadline: .now() + halfDuration + halfDuration + halfDuration) {
+            // Incrementar contador para invertir colores
             cycleCount += 1
             
-            // Reiniciar el ciclo con el círculo inmediatamente
+            // Reiniciar ciclo
             startInfiniteCycle(for: size)
         }
         
-        // FASE 4.5: Cuando el triángulo llegue al 100% (6s totales), ocultarlo
-        DispatchQueue.main.asyncAfter(deadline: .now() + animationDuration + animationDuration + animationDuration) {
+        // Triángulo desaparece al 100%: t=3s + 3s = t=6s
+        DispatchQueue.main.asyncAfter(deadline: .now() + halfDuration + halfDuration + animationDuration) {
             triangleOpacity = 0.0
         }
     }

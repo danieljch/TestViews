@@ -166,13 +166,14 @@ La vista de formas presenta un ciclo infinito monocromático:
 - **Regla 100%**: Cada forma crece completamente hasta cubrir el 100% de la pantalla antes de desaparecer
 - **Regla 50%**: Al 50% de una forma (pantalla medio llena) aparece la siguiente en color opuesto
 - **Solapamiento**: Las formas se superponen - la nueva crece mientras la anterior termina de cubrir
-- **Timing correcto**: 
-  - t=0s: Círculo inicia
-  - t=1.5s: Cuadrado aparece (círculo al 50%)
-  - t=3s: Círculo desaparece (100% completo), cuadrado al 50%
-  - t=3s: Triángulo aparece (cuadrado al 50%)
-  - t=4.5s: Cuadrado desaparece (100% completo), triángulo al 50%
-  - t=4.5s: Círculo reaparece con color invertido
+- **Timing preciso y regular**: 
+  - t=0.0s: Círculo BLANCO inicia (0%)
+  - t=1.5s: Cuadrado NEGRO aparece (círculo al 50%)
+  - t=3.0s: Círculo desaparece (100%), Triángulo BLANCO aparece (cuadrado al 50%)
+  - t=4.5s: Cuadrado desaparece (100%), Círculo NEGRO reaparece (triángulo al 50%)
+  - t=6.0s: Triángulo desaparece (100%), Cuadrado BLANCO aparece (círculo al 50%)
+  - ∞: Ciclo continúa con colores alternados
+  - **Intervalo constante**: Cada 1.5s aparece una nueva forma
 - **Indicadores visuales**: Símbolos en la parte inferior muestran el estado de cada forma
 - **Sin interrupciones**: Las formas completan su ciclo antes de desaparecer
 
