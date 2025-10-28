@@ -16,8 +16,8 @@ final class OptimizedSceneManager: ObservableObject {
     @Published private(set) var sceneHasEnded: Bool = false
     @Published private(set) var currentTime: Double = 0
 
-    private let sceneFadeDuration: Double = 2
-    private let sceneVisibleDuration: Double = 30
+    private let sceneFadeDuration = SceneConfiguration.fadeDuration
+    private let sceneVisibleDuration = SceneConfiguration.visibleDuration
 
     private var displayLink: CADisplayLink?
     private var startTime: CFTimeInterval = 0
@@ -104,11 +104,11 @@ final class OptimizedStarManager: ObservableObject {
     @Published private(set) var stars: [OptimizedStar] = []
     @Published private(set) var isGenerating = false
 
-    private let baseStarDensity: CGFloat = 0.00002
-    private let starCountMultiplier: CGFloat = 0.45
-    private let minimumStarCount = 3
-    private let maximumStarCount = 30
-    private let maxGenerationAttempts = 4500
+    private let baseStarDensity = StarConfiguration.baseDensity
+    private let starCountMultiplier = StarConfiguration.countMultiplier
+    private let minimumStarCount = StarConfiguration.minimumCount
+    private let maximumStarCount = StarConfiguration.maximumCount
+    private let maxGenerationAttempts = StarConfiguration.maxGenerationAttempts
 
     private var currentSize: CGSize = .zero
     private var generationTask: Task<Void, Never>?
@@ -119,6 +119,12 @@ final class OptimizedStarManager: ObservableObject {
         stars.removeAll()
     }
 
+    /// Regenera las estrellas si es necesario para el nuevo tamaño
+    /// - Parameters:
+    ///   - size: Tamaño del contenedor donde se generarán las estrellas
+    ///   - baseSize: Tamaño base de cada estrella
+    ///   - minDistance: Distancia mínima entre estrellas para evitar solapamiento
+    ///   - force: Si es true, regenera las estrellas incluso si el tamaño no ha cambiado
     func regenerateStarsIfNeeded(for size: CGSize, baseSize: CGFloat, minDistance: CGFloat, force: Bool = false) {
         guard size.width > 0, size.height > 0 else {
             stars = []
@@ -141,19 +147,42 @@ final class OptimizedStarManager: ObservableObject {
 
     @MainActor
     private func generateStarsAsync(in size: CGSize, baseSize: CGFloat, minDistance: CGFloat) async {
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled else {
+            #if DEBUG
+            print("⚠️ Optimized star generation cancelled before starting")
+            #endif
+            return
+        }
 
         isGenerating = true
         defer { isGenerating = false }
 
-        let newStars = await Task.detached {
-            await self.generateStarsSynchronously(in: size, baseSize: baseSize, minDistance: minDistance)
-        }.value
+        do {
+            let newStars = try await Task.detached {
+                guard !Task.isCancelled else {
+                    throw CancellationError()
+                }
+                return await self.generateStarsSynchronously(in: size, baseSize: baseSize, minDistance: minDistance)
+            }.value
 
-        guard !Task.isCancelled else { return }
+            guard !Task.isCancelled else {
+                #if DEBUG
+                print("⚠️ Optimized star generation cancelled after completion")
+                #endif
+                return
+            }
 
-        await MainActor.run {
-            self.stars = newStars
+            await MainActor.run {
+                self.stars = newStars
+                #if DEBUG
+                print("✅ Generated \(newStars.count) optimized stars successfully")
+                #endif
+            }
+        } catch {
+            #if DEBUG
+            print("❌ Error generating optimized stars: \(error.localizedDescription)")
+            #endif
+            // Mantener las estrellas existentes en caso de error
         }
     }
 
@@ -168,7 +197,8 @@ final class OptimizedStarManager: ObservableObject {
         var generatedStars: [OptimizedStar] = []
         var attempts = 0
         var currentMinDistance = minDistance
-        let minDistanceFloor = max(baseSize * 1.8, 24)
+        let minDistanceFloor = max(baseSize * StarConfiguration.absoluteMinDistanceMultiplier, 
+                                   StarConfiguration.absoluteMinDistancePoints)
 
         // Usar operación de alto rendimiento para generación masiva
         await withTaskGroup(of: OptimizedStar?.self) { group in
@@ -188,8 +218,8 @@ final class OptimizedStarManager: ObservableObject {
 
                 attempts += 10
 
-                if attempts % 500 == 0 && generatedStars.count < targetCount {
-                    currentMinDistance = max(currentMinDistance * 0.85, minDistanceFloor)
+                if attempts % PerformanceConfiguration.distanceReductionInterval == 0 && generatedStars.count < targetCount {
+                    currentMinDistance = max(currentMinDistance * StarConfiguration.distanceReductionFactor, minDistanceFloor)
                 }
             }
         }
@@ -228,10 +258,10 @@ final class OptimizedStarManager: ObservableObject {
 
         guard isValid else { return nil }
 
-        let sizeVariation = CGFloat.random(in: 0.6...1.35)
-        let duration = Double.random(in: 1.6...3.4)
-        let scale = CGFloat.random(in: 0.72...0.94)
-        let opacity = Double.random(in: 0.35...0.85)
+        let sizeVariation = CGFloat.random(in: StarConfiguration.sizeVariationRange)
+        let duration = Double.random(in: StarConfiguration.durationRange)
+        let scale = CGFloat.random(in: StarConfiguration.scaleRange)
+        let opacity = Double.random(in: StarConfiguration.opacityRange)
 
         return OptimizedStar(
             position: point,
@@ -264,14 +294,16 @@ struct OptimizedFloatingObject {
     let size: CGSize
     let startEdge: FloatingEdge
     let startTime: Double
-    let travelDuration: Double = 20.0
+    let travelDuration = FloatingObjectConfiguration.travelDuration
 
-    /// Calcula la posición actual basada en el tiempo transcurrido
+    /// Calcula la posición actual del objeto flotante basada en el tiempo transcurrido
+    /// - Parameter currentTime: Tiempo actual desde el inicio de la escena
+    /// - Returns: Posición calculada del objeto en el contenedor
     func calculatePosition(at currentTime: Double) -> CGPoint {
         let elapsed = currentTime - startTime
         let progress = min(elapsed / travelDuration, 1.0)
 
-        let inset: CGFloat = size.width / 2 + 12
+        let inset: CGFloat = size.width / 2 + FloatingObjectConfiguration.edgeInset
         let pathLength = max(containerSize.width, containerSize.height) + inset * 2
         let displacement = CGFloat(progress) * pathLength
 
@@ -299,19 +331,21 @@ struct OptimizedFloatingObject {
         let startPoint: CGPoint
         let endPoint: CGPoint
 
+        let inset = FloatingObjectConfiguration.edgeInset
+        
         switch startEdge {
         case .top:
-            startPoint = CGPoint(x: size.width / 2 + 12, y: size.height / 2 + 12)
-            endPoint = CGPoint(x: containerSize.width - size.width / 2 - 12, y: size.height / 2 + 12)
+            startPoint = CGPoint(x: size.width / 2 + inset, y: size.height / 2 + inset)
+            endPoint = CGPoint(x: containerSize.width - size.width / 2 - inset, y: size.height / 2 + inset)
         case .bottom:
-            startPoint = CGPoint(x: containerSize.width - size.width / 2 - 12, y: containerSize.height - size.height / 2 - 12)
-            endPoint = CGPoint(x: size.width / 2 + 12, y: containerSize.height - size.height / 2 - 12)
+            startPoint = CGPoint(x: containerSize.width - size.width / 2 - inset, y: containerSize.height - size.height / 2 - inset)
+            endPoint = CGPoint(x: size.width / 2 + inset, y: containerSize.height - size.height / 2 - inset)
         case .leading:
-            startPoint = CGPoint(x: size.width / 2 + 12, y: size.height / 2 + 12)
-            endPoint = CGPoint(x: size.width / 2 + 12, y: containerSize.height - size.height / 2 - 12)
+            startPoint = CGPoint(x: size.width / 2 + inset, y: size.height / 2 + inset)
+            endPoint = CGPoint(x: size.width / 2 + inset, y: containerSize.height - size.height / 2 - inset)
         case .trailing:
-            startPoint = CGPoint(x: containerSize.width - size.width / 2 - 12, y: containerSize.height - size.height / 2 - 12)
-            endPoint = CGPoint(x: containerSize.width - size.width / 2 - 12, y: size.height / 2 + 12)
+            startPoint = CGPoint(x: containerSize.width - size.width / 2 - inset, y: containerSize.height - size.height / 2 - inset)
+            endPoint = CGPoint(x: containerSize.width - size.width / 2 - inset, y: size.height / 2 + inset)
         }
 
         // Interpolación lineal más eficiente
@@ -321,11 +355,13 @@ struct OptimizedFloatingObject {
         return CGPoint(x: x, y: y)
     }
 
-    /// Calcula el ángulo de balanceo basado en el tiempo
+    /// Calcula el ángulo de balanceo basado en el tiempo usando función sinusoidal
+    /// - Parameter currentTime: Tiempo actual desde el inicio de la escena
+    /// - Returns: Ángulo de balanceo en grados
     func calculateSwayAngle(at currentTime: Double) -> Double {
         let elapsed = currentTime - startTime
-        let swayProgress = elapsed / 3.0 // Periodo de 3 segundos para el balanceo
-        return sin(swayProgress * 2 * .pi) * 8.0
+        let swayProgress = elapsed / FloatingObjectConfiguration.swayCycleDuration
+        return sin(swayProgress * 2 * .pi) * FloatingObjectConfiguration.maxSwayAngle
     }
 
     /// Verifica si el objeto ha completado su ciclo
@@ -373,7 +409,7 @@ final class OptimizedFloatingObjectManager: ObservableObject {
 
     private func floatingSize(for size: CGSize) -> CGSize {
         let maxDimension = max(size.width, size.height)
-        let width = maxDimension * 0.18
+        let width = maxDimension * FloatingObjectConfiguration.sizeRatio
         return CGSize(width: width, height: width)
     }
 
@@ -405,8 +441,9 @@ struct OptimizedPrototypeView: View {
     var body: some View {
         GeometryReader { geometry in
             let maxDimension = max(geometry.size.width, geometry.size.height)
-            let baseStarSize = maxDimension * 0.0590625
-            let minimumDistance = max(baseStarSize * 2.5, maxDimension * 0.14)
+            let baseStarSize = maxDimension * StarConfiguration.sizeRatio
+            let minimumDistance = max(baseStarSize * StarConfiguration.minDistanceMultiplier, 
+                                     maxDimension * StarConfiguration.minDistanceRatio)
 
             ZStack {
                 Color.black
@@ -447,8 +484,9 @@ struct OptimizedPrototypeView: View {
             .onChange(of: geometry.size) { newSize in
                 guard !sceneManager.sceneHasEnded else { return }
                 let dynamicMax = max(newSize.width, newSize.height)
-                let dynamicBaseSize = dynamicMax * 0.0590625
-                let dynamicMinDistance = max(dynamicBaseSize * 2.5, dynamicMax * 0.14)
+                let dynamicBaseSize = dynamicMax * StarConfiguration.sizeRatio
+                let dynamicMinDistance = max(dynamicBaseSize * StarConfiguration.minDistanceMultiplier, 
+                                           dynamicMax * StarConfiguration.minDistanceRatio)
 
                 setupScene(for: newSize, baseSize: dynamicBaseSize, minDistance: dynamicMinDistance, force: true)
             }

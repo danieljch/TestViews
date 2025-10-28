@@ -6,9 +6,9 @@ Una aplicación SwiftUI que demuestra una biblioteca completa de animaciones reu
 
 **TestViews** es una aplicación educativa que presenta diferentes técnicas de animación en SwiftUI organizadas en tres vistas principales:
 
-1. **Comparativa** - Comparación directa entre diferentes tipos de contenido animado
-2. **Galería** - Catálogo completo de todas las animaciones disponibles
-3. **Prototipo** - Escena inmersiva con estrellas parpadeantes y objetos flotantes
+1. **Comparativa** - Comparación directa entre diferentes tipos de contenido animado (SF Symbols, imágenes PNG, formas)
+2. **Galería** - Catálogo completo de 10 animaciones con soporte para iOS 16 y 17+
+3. **Prototipo** - Escena optimizada con estrellas parpadeantes generadas asíncronamente y objetos flotantes con CADisplayLink
 
 ## ✨ Características Principales
 
@@ -36,12 +36,13 @@ Una aplicación SwiftUI que demuestra una biblioteca completa de animaciones reu
 TestViews/
 ├── TestViews/
 │   ├── AnimationLibrary.swift      # Biblioteca principal de animaciones
-│   ├── AnimationProtocols.swift    # Protocolos y tipos de animación
-│   ├── PrototypeScene.swift        # Gestores de escena optimizados
+│   ├── AnimationProtocols.swift    # Protocolo Cleanupable para gestión de memoria
+│   ├── AnimationConstants.swift    # Constantes centralizadas de configuración
+│   ├── PrototypeScene.swift        # Gestores de escena (StarManager, FloatingObjectManager)
 │   ├── ComparisonView.swift        # Vista de comparación directa
-│   ├── GalleryView.swift           # Galería de animaciones
-│   ├── PrototypeView.swift         # Escena inmersiva refactorizada
-│   └── ContentView.swift           # Navegación principal simplificada
+│   ├── GalleryView.swift           # Galería con modelo Identifiable
+│   ├── OptimizedPrototypeView.swift # Escena optimizada con CADisplayLink
+│   └── ContentView.swift           # Navegación principal con 3 tabs
 ├── TestViewsTests/
 │   └── TestViewsTests.swift        # Tests unitarios básicos
 └── Assets.xcassets/
@@ -145,31 +146,46 @@ El proyecto incluye tests básicos que verifican:
 xcodebuild test -project TestViews.xcodeproj -scheme TestViewsTests
 ```
 
-## 🔧 Mejoras Implementadas
+## 🔧 Mejoras Implementadas (Última actualización: Octubre 2025)
 
 ### Refactorización Arquitectónica
+- **Eliminación de código duplicado**: Removed `PrototypeView.swift` redundante, manteniendo solo `OptimizedPrototypeView` con CADisplayLink
 - **Separación de vistas**: Cada funcionalidad en su propio archivo
-- **Gestores especializados**: Lógica compleja extraída a clases manejables
-- **Protocolos bien definidos**: Interfaces claras para extensibilidad
+- **Gestores especializados**: Lógica compleja extraída a clases manejables (`StarManager`, `FloatingObjectManager`, `PrototypeSceneManager`)
+- **Archivo de constantes**: `AnimationConstants.swift` centraliza todos los valores de configuración
+- **Protocolos limpios**: `Cleanupable` protocol para gestión de memoria consistente
 
 ### Optimizaciones de Rendimiento
-- **Procesamiento asíncrono**: Generación de estrellas en segundo plano
-- **Grupos de tareas**: Paralelización para operaciones intensivas
-- **Gestión inteligente**: Cancelación automática de tareas obsoletas
+- **Procesamiento asíncrono**: Generación de estrellas en segundo plano con manejo de errores
+- **Grupos de tareas**: Paralelización para operaciones intensivas (hasta 10 estrellas simultáneas)
+- **Gestión inteligente**: Cancelación automática de tareas obsoletas con validación
+- **Constantes centralizadas**: Fácil ajuste de rendimiento modificando `AnimationConstants`
+- **Validación de imágenes**: Placeholders automáticos cuando las imágenes no existen
 
 ### Mejoras de Mantenibilidad
-- **Documentación completa**: Comentarios detallados en español
-- **Tests unitarios**: Cobertura básica de funcionalidades críticas
-- **Código limpio**: Eliminación de duplicación y mejora de legibilidad
+- **Documentación completa**: Funciones complejas documentadas con `///` y `@param`
+- **Logging condicional**: Mensajes de debug solo en modo desarrollo (#if DEBUG)
+- **Gestión de timers mejorada**: Prevención de fugas de memoria con `weak self`
+- **GalleryView con Identifiable**: Modelo `AnimationItem` para mejor rendimiento
+- **Validación de errores**: Try-catch en operaciones asíncronas con fallbacks
+- **Código limpio**: Eliminación de código no utilizado (AnimationPerformanceManager, AnimationConfiguration, AnimationType, AnimationState)
+
+### Mejoras de Robustez
+- **Timer guards**: Prevención de múltiples timers en Symbol views
+- **Image validation**: Verificación de existencia de imágenes antes de cargar
+- **Error handling**: Manejo de CancellationError en generación de estrellas
+- **Memory safety**: Weak references en closures de Timer
 
 ## 🚀 Próximas Mejoras
 
+- [ ] **Reemplazar AnyView con generics** para mejor rendimiento
 - [ ] **Modo oscuro automático** basado en configuración del sistema
 - [ ] **Configuración de velocidad** de animaciones por usuario
 - [ ] **Pausar/reanudar** animaciones globalmente
 - [ ] **Animaciones basadas en gestos** (drag, pinch, rotation)
 - [ ] **Exportación de animaciones** como videos o GIFs
 - [ ] **Sincronización múltiple** de animaciones coordinadas
+- [ ] **Tests unitarios completos** para StarManager y FloatingObjectManager
 
 ## 📱 Compatibilidad
 

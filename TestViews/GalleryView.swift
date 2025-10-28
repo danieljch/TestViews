@@ -7,6 +7,21 @@
 
 import SwiftUI
 
+// MARK: - Animation Item Model
+
+struct AnimationItem: Identifiable {
+    let id = UUID()
+    let title: String
+    let viewBuilder: () -> AnyView
+    
+    init(title: String, @ViewBuilder content: @escaping () -> some View) {
+        self.title = title
+        self.viewBuilder = { AnyView(content()) }
+    }
+}
+
+// MARK: - Gallery View
+
 struct GalleryView: View {
 
     // Grid layout configuration
@@ -16,18 +31,38 @@ struct GalleryView: View {
     ]
 
     // Animation items
-    private var animationItems: [(title: String, AnyView)] {
+    private var animationItems: [AnimationItem] {
         [
-            ("Escala", AnyView(AnimationLibrary.PulsingScaleView())),
-            ("Rotación", AnyView(AnimationLibrary.RotatingView())),
-            ("Opacidad", AnyView(AnimationLibrary.OpacityFadeView())),
-            ("Resorte", AnyView(AnimationLibrary.SpringScaleView())),
-            ("Pulse", AnyView(pulseSymbolView())),
-            ("Bounce", AnyView(bounceSymbolView())),
-            ("Scale Up", AnyView(scaleUpSymbolView())),
-            ("Variable Color", AnyView(AnimationLibrary.VariableColorView())),
-            ("Appear", AnyView(appearDisappearView())),
-            ("Replace", AnyView(replaceView()))
+            AnimationItem(title: "Escala") {
+                AnimationLibrary.PulsingScaleView()
+            },
+            AnimationItem(title: "Rotación") {
+                AnimationLibrary.RotatingView()
+            },
+            AnimationItem(title: "Opacidad") {
+                AnimationLibrary.OpacityFadeView()
+            },
+            AnimationItem(title: "Resorte") {
+                AnimationLibrary.SpringScaleView()
+            },
+            AnimationItem(title: "Pulse") {
+                pulseSymbolView()
+            },
+            AnimationItem(title: "Bounce") {
+                bounceSymbolView()
+            },
+            AnimationItem(title: "Scale Up") {
+                scaleUpSymbolView()
+            },
+            AnimationItem(title: "Variable Color") {
+                AnimationLibrary.VariableColorView()
+            },
+            AnimationItem(title: "Appear") {
+                appearDisappearView()
+            },
+            AnimationItem(title: "Replace") {
+                replaceView()
+            }
         ]
     }
 
@@ -35,15 +70,13 @@ struct GalleryView: View {
         NavigationView {
             ScrollView {
                 LazyVGrid(columns: columns, spacing: 16) {
-                    ForEach(animationItems.indices, id: \.self) { index in
-                        let item = animationItems[index]
-
+                    ForEach(animationItems) { item in
                         VStack(spacing: 8) {
                             Text(item.title)
                                 .font(.headline)
                                 .foregroundStyle(.secondary)
 
-                            item.1
+                            item.viewBuilder()
                                 .frame(height: 100)
                         }
                         .padding()

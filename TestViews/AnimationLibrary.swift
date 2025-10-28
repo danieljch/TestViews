@@ -14,7 +14,8 @@ struct AnimationLibrary {
     
     // MARK: - Classic Animations
     
-    /// Pulsing scale animation view
+    /// Vista con animación de escala pulsante que crece y decrece continuamente
+    /// Soporta SF Symbols, imágenes de assets y formas personalizadas
     struct PulsingScaleView: View {
         private let content: AnyView
         @State private var isAnimating = false
@@ -31,12 +32,30 @@ struct AnimationLibrary {
         
         // Initializer for asset images (.png, etc.)
         init(imageName: String, size: CGFloat = 64) {
-            self.content = AnyView(
-                Image(imageName)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: size, height: size)
-            )
+            // Verificar si la imagen existe, usar placeholder si no
+            if UIImage(named: imageName) != nil {
+                self.content = AnyView(
+                    Image(imageName)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: size, height: size)
+                )
+            } else {
+                // Placeholder cuando la imagen no existe
+                self.content = AnyView(
+                    Image(systemName: "photo")
+                        .font(.system(size: size * 0.6))
+                        .foregroundStyle(.gray)
+                        .frame(width: size, height: size)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 8)
+                                .stroke(Color.gray.opacity(0.3), lineWidth: 2)
+                        )
+                )
+                #if DEBUG
+                print("⚠️ Image '\(imageName)' not found, using placeholder")
+                #endif
+            }
         }
         
         // Generic initializer for any Shape
@@ -64,7 +83,8 @@ struct AnimationLibrary {
         }
     }
     
-    /// Rocking rotation animation view
+    /// Vista con animación de rotación oscilante (balanceo)
+    /// Rota suavemente de un ángulo a otro creando un efecto de mecedora
     struct RotatingView: View {
         private let content: AnyView
         let duration: Double
@@ -85,12 +105,28 @@ struct AnimationLibrary {
         
         // Initializer for asset images
         init(imageName: String, size: CGFloat = 64, duration: Double = 2.5, angle: Double = 25.0) {
-            self.content = AnyView(
-                Image(imageName)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: size, height: size)
-            )
+            if UIImage(named: imageName) != nil {
+                self.content = AnyView(
+                    Image(imageName)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: size, height: size)
+                )
+            } else {
+                self.content = AnyView(
+                    Image(systemName: "photo")
+                        .font(.system(size: size * 0.6))
+                        .foregroundStyle(.gray)
+                        .frame(width: size, height: size)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 8)
+                                .stroke(Color.gray.opacity(0.3), lineWidth: 2)
+                        )
+                )
+                #if DEBUG
+                print("⚠️ Image '\(imageName)' not found in RotatingView, using placeholder")
+                #endif
+            }
             self.duration = duration
             self.angle = angle
         }
@@ -122,7 +158,8 @@ struct AnimationLibrary {
         }
     }
     
-    /// Opacity fade animation view
+    /// Vista con animación de desvanecimiento de opacidad
+    /// Alterna entre opacidad completa y reducida creando efecto de parpadeo
     struct OpacityFadeView: View {
         private let content: AnyView
         let duration: Double
@@ -141,12 +178,28 @@ struct AnimationLibrary {
 
         // Initializer for asset images
         init(imageName: String, size: CGFloat = 64, duration: Double = 0.8) {
-            self.content = AnyView(
-                Image(imageName)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: size, height: size)
-            )
+            if UIImage(named: imageName) != nil {
+                self.content = AnyView(
+                    Image(imageName)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: size, height: size)
+                )
+            } else {
+                self.content = AnyView(
+                    Image(systemName: "photo")
+                        .font(.system(size: size * 0.6))
+                        .foregroundStyle(.gray)
+                        .frame(width: size, height: size)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 8)
+                                .stroke(Color.gray.opacity(0.3), lineWidth: 2)
+                        )
+                )
+                #if DEBUG
+                print("⚠️ Image '\(imageName)' not found in OpacityFadeView, using placeholder")
+                #endif
+            }
             self.duration = duration
         }
         
@@ -176,7 +229,8 @@ struct AnimationLibrary {
         }
     }
     
-    /// Interactive spring scale animation view
+    /// Vista interactiva con animación de escala con efecto resorte
+    /// Responde a gestos de tap con animación física realista
     struct SpringScaleView: View {
         private let content: AnyView
         let maxScale: CGFloat
@@ -195,12 +249,28 @@ struct AnimationLibrary {
         
         // Initializer for asset images
         init(imageName: String, size: CGFloat = 64, maxScale: CGFloat = 1.8) {
-            self.content = AnyView(
-                Image(imageName)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: size, height: size)
-            )
+            if UIImage(named: imageName) != nil {
+                self.content = AnyView(
+                    Image(imageName)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: size, height: size)
+                )
+            } else {
+                self.content = AnyView(
+                    Image(systemName: "photo")
+                        .font(.system(size: size * 0.6))
+                        .foregroundStyle(.gray)
+                        .frame(width: size, height: size)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 8)
+                                .stroke(Color.gray.opacity(0.3), lineWidth: 2)
+                        )
+                )
+                #if DEBUG
+                print("⚠️ Image '\(imageName)' not found in SpringScaleView, using placeholder")
+                #endif
+            }
             self.maxScale = maxScale
         }
         
@@ -299,8 +369,11 @@ struct AnimationLibrary {
         }
         
         private func startTimer() {
-            timer = Timer.scheduledTimer(withTimeInterval: triggerInterval, repeats: true) { _ in
-                trigger.toggle()
+            // Prevenir múltiples timers
+            guard timer == nil else { return }
+            
+            timer = Timer.scheduledTimer(withTimeInterval: triggerInterval, repeats: true) { [weak self] _ in
+                self?.trigger.toggle()
             }
         }
         
@@ -342,8 +415,11 @@ struct AnimationLibrary {
         }
         
         private func startTimer() {
-            timer = Timer.scheduledTimer(withTimeInterval: triggerInterval, repeats: true) { _ in
-                trigger.toggle()
+            // Prevenir múltiples timers
+            guard timer == nil else { return }
+            
+            timer = Timer.scheduledTimer(withTimeInterval: triggerInterval, repeats: true) { [weak self] _ in
+                self?.trigger.toggle()
             }
         }
         
@@ -419,10 +495,11 @@ struct AnimationLibrary {
         }
         
         private func startTimer() {
-            if timer == nil {
-                timer = Timer.scheduledTimer(withTimeInterval: toggleInterval, repeats: true) { _ in
-                    show.toggle()
-                }
+            // Prevenir múltiples timers
+            guard timer == nil else { return }
+            
+            timer = Timer.scheduledTimer(withTimeInterval: toggleInterval, repeats: true) { [weak self] _ in
+                self?.show.toggle()
             }
         }
         

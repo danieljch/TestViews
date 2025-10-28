@@ -15,11 +15,11 @@ final class StarManager: ObservableObject, Cleanupable {
     @Published private(set) var stars: [Star] = []
     @Published private(set) var isGenerating = false
 
-    private let baseStarDensity: CGFloat = 0.00002
-    private let starCountMultiplier: CGFloat = 0.45
-    private let minimumStarCount = 3
-    private let maximumStarCount = 30
-    private let maxGenerationAttempts = 4500
+    private let baseStarDensity = StarConfiguration.baseDensity
+    private let starCountMultiplier = StarConfiguration.countMultiplier
+    private let minimumStarCount = StarConfiguration.minimumCount
+    private let maximumStarCount = StarConfiguration.maximumCount
+    private let maxGenerationAttempts = StarConfiguration.maxGenerationAttempts
 
     private var currentSize: CGSize = .zero
     private var generationTask: Task<Void, Never>?
@@ -31,6 +31,11 @@ final class StarManager: ObservableObject, Cleanupable {
     }
 
     /// Regenera las estrellas si es necesario para el nuevo tamaño
+    /// - Parameters:
+    ///   - size: Tamaño del contenedor donde se generarán las estrellas
+    ///   - baseSize: Tamaño base de cada estrella
+    ///   - minDistance: Distancia mínima entre estrellas para evitar solapamiento
+    ///   - force: Si es true, regenera las estrellas incluso si el tamaño no ha cambiado
     func regenerateStarsIfNeeded(for size: CGSize, baseSize: CGFloat, minDistance: CGFloat, force: Bool = false) {
         guard size.width > 0, size.height > 0 else {
             stars = []
@@ -54,22 +59,51 @@ final class StarManager: ObservableObject, Cleanupable {
 
     @MainActor
     private func generateStarsAsync(in size: CGSize, baseSize: CGFloat, minDistance: CGFloat) async {
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled else {
+            #if DEBUG
+            print("⚠️ Star generation cancelled before starting")
+            #endif
+            return
+        }
 
         isGenerating = true
         defer { isGenerating = false }
 
-        let newStars = await Task.detached {
-            await self.generateStarsSynchronously(in: size, baseSize: baseSize, minDistance: minDistance)
-        }.value
+        do {
+            let newStars = try await Task.detached {
+                guard !Task.isCancelled else {
+                    throw CancellationError()
+                }
+                return await self.generateStarsSynchronously(in: size, baseSize: baseSize, minDistance: minDistance)
+            }.value
 
-        guard !Task.isCancelled else { return }
+            guard !Task.isCancelled else {
+                #if DEBUG
+                print("⚠️ Star generation cancelled after completion")
+                #endif
+                return
+            }
 
-        await MainActor.run {
-            self.stars = newStars
+            await MainActor.run {
+                self.stars = newStars
+                #if DEBUG
+                print("✅ Generated \(newStars.count) stars successfully")
+                #endif
+            }
+        } catch {
+            #if DEBUG
+            print("❌ Error generating stars: \(error.localizedDescription)")
+            #endif
+            // Mantener las estrellas existentes en caso de error
         }
     }
 
+    /// Genera estrellas de forma síncrona usando procesamiento paralelo
+    /// - Parameters:
+    ///   - size: Tamaño del contenedor
+    ///   - baseSize: Tamaño base de estrella
+    ///   - minDistance: Distancia mínima entre estrellas
+    /// - Returns: Array de estrellas generadas con posiciones válidas
     private func generateStarsSynchronously(in size: CGSize, baseSize: CGFloat, minDistance: CGFloat) async -> [Star] {
         let targetCount = adjustedStarCount(for: size)
 
@@ -82,7 +116,8 @@ final class StarManager: ObservableObject, Cleanupable {
         var generatedStars: [Star] = []
         var attempts = 0
         var currentMinDistance = minDistance
-        let minDistanceFloor = max(baseSize * 1.8, 24)
+        let minDistanceFloor = max(baseSize * StarConfiguration.absoluteMinDistanceMultiplier, 
+                                   StarConfiguration.absoluteMinDistancePoints)
 
         // Usar operación de alto rendimiento para generación masiva
         await withTaskGroup(of: Star?.self) { group in
@@ -105,8 +140,8 @@ final class StarManager: ObservableObject, Cleanupable {
                 attempts += 10
 
                 // Reducir distancia mínima si no encontramos suficientes posiciones
-                if attempts % 500 == 0 && generatedStars.count < targetCount {
-                    currentMinDistance = max(currentMinDistance * 0.85, minDistanceFloor)
+                if attempts % PerformanceConfiguration.distanceReductionInterval == 0 && generatedStars.count < targetCount {
+                    currentMinDistance = max(currentMinDistance * StarConfiguration.distanceReductionFactor, minDistanceFloor)
                 }
             }
         }
@@ -147,10 +182,10 @@ final class StarManager: ObservableObject, Cleanupable {
 
         guard isValid else { return nil }
 
-        let sizeVariation = CGFloat.random(in: 0.6...1.35)
-        let duration = Double.random(in: 1.6...3.4)
-        let scale = CGFloat.random(in: 0.72...0.94)
-        let opacity = Double.random(in: 0.35...0.85)
+        let sizeVariation = CGFloat.random(in: StarConfiguration.sizeVariationRange)
+        let duration = Double.random(in: StarConfiguration.durationRange)
+        let scale = CGFloat.random(in: StarConfiguration.scaleRange)
+        let opacity = Double.random(in: StarConfiguration.opacityRange)
 
         return Star(
             position: point,
@@ -182,7 +217,7 @@ final class FloatingObjectManager: ObservableObject, Cleanupable {
     @Published var progress: Double = 0
     @Published var swayAngle: Double = 0
 
-    private let floatingTravelDuration: Double = 20
+    private let floatingTravelDuration = FloatingObjectConfiguration.travelDuration
     private var completionWorkItem: DispatchWorkItem?
     private var containerSize: CGSize = .zero
     private var floatingKindIndex = 0
@@ -221,10 +256,12 @@ final class FloatingObjectManager: ObservableObject, Cleanupable {
         // Cancelar trabajo anterior
         completionWorkItem?.cancel()
 
+        // Iniciar animaciones
+        startFloatingAnimation()
+
         // Programar nuevo ciclo de flotación
         completionWorkItem = DispatchWorkItem { [weak self, size] in
             self?.ensureFloatingObject(for: size, force: true)
-            self?.startFloatingAnimation()
         }
 
         if let workItem = completionWorkItem {
@@ -241,14 +278,14 @@ final class FloatingObjectManager: ObservableObject, Cleanupable {
         }
 
         // Animación de balanceo
-        withAnimation(.easeInOut(duration: 3).repeatForever(autoreverses: true)) {
-            swayAngle = 8
+        withAnimation(.easeInOut(duration: FloatingObjectConfiguration.swayCycleDuration).repeatForever(autoreverses: true)) {
+            swayAngle = FloatingObjectConfiguration.maxSwayAngle
         }
     }
 
     private func floatingSize(for size: CGSize) -> CGSize {
         let maxDimension = max(size.width, size.height)
-        let width = maxDimension * 0.18
+        let width = maxDimension * FloatingObjectConfiguration.sizeRatio
         return CGSize(width: width, height: width)
     }
 
@@ -262,7 +299,7 @@ final class FloatingObjectManager: ObservableObject, Cleanupable {
     func calculateFloatingPosition() -> CGPoint? {
         guard let object = currentObject else { return nil }
 
-        let inset: CGFloat = object.size.width / 2 + 12
+        let inset: CGFloat = object.size.width / 2 + FloatingObjectConfiguration.edgeInset
         let pathLength = max(object.containerSize.width, object.containerSize.height) + inset * 2
         let displacement = CGFloat(progress) * pathLength
 
@@ -290,8 +327,8 @@ final class PrototypeSceneManager: ObservableObject, Cleanupable {
     @Published private(set) var sceneOpacity: Double = 0
     @Published private(set) var sceneHasEnded: Bool = false
 
-    private let sceneFadeDuration: Double = 2
-    private let sceneVisibleDuration: Double = 30
+    private let sceneFadeDuration = SceneConfiguration.fadeDuration
+    private let sceneVisibleDuration = SceneConfiguration.visibleDuration
     private var fadeOutWorkItem: DispatchWorkItem?
 
     func cleanup() {

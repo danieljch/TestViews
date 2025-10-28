@@ -23,16 +23,10 @@ struct ContentView: View {
                     Label("Galería", systemImage: "square.grid.2x2")
                 }
 
-            // Tab 3: Prototype View
-            PrototypeView()
-                .tabItem {
-                    Label("Prototipo", systemImage: "wand.and.stars")
-                }
-
-            // Tab 4: Optimized Prototype View
+            // Tab 3: Optimized Prototype View
             OptimizedPrototypeView()
                 .tabItem {
-                    Label("Optimizado", systemImage: "bolt.fill")
+                    Label("Prototipo", systemImage: "wand.and.stars")
                 }
         }
         .tint(.primary) // Color de acento para las pestañas activas
