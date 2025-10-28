@@ -114,16 +114,20 @@ struct ShapesPrototypeView: View {
         }
     }
     
-    /// Colores alternados para cada forma según el ciclo
+    /// Colores alternados para cada forma - cada una es opuesta a la anterior
+    /// Patrón: Blanco → Negro → Blanco → Negro → ...
     private var circleColor: Color {
+        // Ciclo 0: Blanco, Ciclo 1: Negro, Ciclo 2: Blanco...
         cycleCount % 2 == 0 ? .white : .black
     }
     
     private var squareColor: Color {
+        // Siempre opuesto al círculo
         cycleCount % 2 == 0 ? .black : .white
     }
     
     private var triangleColor: Color {
+        // Siempre opuesto al cuadrado (igual al círculo)
         cycleCount % 2 == 0 ? .white : .black
     }
     

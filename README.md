@@ -139,27 +139,32 @@ La vista de estrellas presenta una escena compleja con:
 La vista de formas presenta un ciclo infinito monocromático:
 
 #### ⚪ Círculo (Primera fase)
-- **Inicio**: Aparece en el centro con escala mínima
-- **Crecimiento**: Se expande hasta cubrir toda la pantalla
-- **Color**: Blanco (alterna con negro en ciclos posteriores)
-- **Duración**: 3 segundos
+- **Inicio**: Aparece en el centro con escala mínima sobre fondo negro
+- **Crecimiento**: Se expande hasta cubrir toda la pantalla (100% = pantalla blanca)
+- **Color**: Blanco (ciclo impar: negro)
+- **Duración**: 3 segundos hasta llenar pantalla
+- **Al 50%**: La pantalla está 50% blanca, momento de iniciar cuadrado
 
 #### ⬛ Cuadrado (Segunda fase)
-- **Trigger**: Aparece cuando el círculo está al 50%
-- **Comportamiento**: Misma animación de crecimiento que el círculo
-- **Color**: Negro (alterna con blanco en ciclos posteriores)
-- **Superposición**: El círculo se atenúa para mejor visualización
+- **Trigger**: Aparece cuando el círculo está al 50% (pantalla medio blanca)
+- **Color**: Negro - opuesto al círculo para ser visible sobre el blanco
+- **Crecimiento**: Se expande hasta cubrir toda la pantalla (100% = pantalla negra)
+- **Al 50%**: La pantalla está 50% negra, momento de iniciar triángulo
+- **Visibilidad**: Contrasta con el fondo blanco del círculo
 
 #### ⚪ Triángulo (Tercera fase)
-- **Trigger**: Aparece cuando el cuadrado está al 50%
-- **Comportamiento**: Crecimiento hasta cubrir la pantalla
-- **Color**: Blanco (alterna con negro en ciclos posteriores)
+- **Trigger**: Aparece cuando el cuadrado está al 50% (pantalla medio negra)
+- **Color**: Blanco - opuesto al cuadrado para ser visible sobre el negro
+- **Crecimiento**: Se expande hasta cubrir toda la pantalla (100% = pantalla blanca)
+- **Al 50%**: La pantalla está 50% blanca, vuelve a iniciar círculo negro
 - **Forma**: Triángulo equilátero personalizado
 
 #### 🔄 Ciclo Verdaderamente Infinito
 - **Reinicio automático**: Cuando el triángulo está al 50%, vuelve a aparecer el círculo
-- **Secuencia**: Círculo → Cuadrado → Triángulo → Círculo → ...
-- **Alternancia de colores**: Cada ciclo completo invierte los colores (blanco↔negro)
+- **Secuencia**: Círculo Blanco → Cuadrado Negro → Triángulo Blanco → Círculo Negro → ...
+- **Colores opuestos**: Cada forma es del color contrario a la anterior para máxima visibilidad
+- **Regla 100%**: Cada forma al 100% cubre toda la pantalla con su color
+- **Regla 50%**: Al 50% (pantalla medio llena) aparece la siguiente forma en color opuesto
 - **Indicadores visuales**: Símbolos en la parte inferior muestran el estado de cada forma
 - **Sin interrupciones**: Transición fluida sin fade out completo
 - **Timing preciso**: Secuenciación controlada con DispatchQueue
