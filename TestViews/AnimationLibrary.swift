@@ -372,8 +372,8 @@ struct AnimationLibrary {
             // Prevenir múltiples timers
             guard timer == nil else { return }
             
-            timer = Timer.scheduledTimer(withTimeInterval: triggerInterval, repeats: true) { [weak self] _ in
-                self?.trigger.toggle()
+            timer = Timer.scheduledTimer(withTimeInterval: triggerInterval, repeats: true) { _ in
+                trigger.toggle()
             }
         }
         
@@ -418,8 +418,8 @@ struct AnimationLibrary {
             // Prevenir múltiples timers
             guard timer == nil else { return }
             
-            timer = Timer.scheduledTimer(withTimeInterval: triggerInterval, repeats: true) { [weak self] _ in
-                self?.trigger.toggle()
+            timer = Timer.scheduledTimer(withTimeInterval: triggerInterval, repeats: true) { _ in
+                trigger.toggle()
             }
         }
         
@@ -498,8 +498,8 @@ struct AnimationLibrary {
             // Prevenir múltiples timers
             guard timer == nil else { return }
             
-            timer = Timer.scheduledTimer(withTimeInterval: toggleInterval, repeats: true) { [weak self] _ in
-                self?.show.toggle()
+            timer = Timer.scheduledTimer(withTimeInterval: toggleInterval, repeats: true) { _ in
+                show.toggle()
             }
         }
         
