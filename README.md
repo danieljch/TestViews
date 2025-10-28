@@ -164,6 +164,14 @@ La vista de formas presenta un ciclo infinito monocromático:
 - **Sin interrupciones**: Transición fluida sin fade out completo
 - **Timing preciso**: Secuenciación controlada con DispatchQueue
 
+#### 🎯 Optimizaciones de Renderizado
+- **Colores sólidos**: Sin gradientes ni efectos de luz, solo blanco y negro puros
+- **Animación lineal**: Sin easing para movimiento uniforme y predecible
+- **DrawingGroup**: Mejora rendimiento y nitidez de las formas
+- **Transiciones instantáneas**: Las formas aparecen/desaparecen sin fade
+- **Geometría perfecta**: Círculo, cuadrado y triángulo con bordes definidos
+- **Máximo contraste**: Alto contraste entre figuras y fondo negro
+
 ## 🧪 Testing
 
 El proyecto incluye tests básicos que verifican:

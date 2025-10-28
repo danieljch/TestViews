@@ -67,28 +67,35 @@ struct ShapesPrototypeView: View {
                     .ignoresSafeArea()
                 
                 // Círculo - Alterna entre blanco y negro
-                Circle()
-                    .fill(circleColor)
-                    .frame(width: 50, height: 50)
-                    .scaleEffect(circleScale)
-                    .opacity(circleOpacity)
-                    .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
+                if circleOpacity > 0 {
+                    Circle()
+                        .fill(circleColor)
+                        .frame(width: 50, height: 50)
+                        .scaleEffect(circleScale)
+                        .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
+                        .drawingGroup() // Mejora rendimiento y nitidez
+                }
                 
                 // Cuadrado - Alterna entre negro y blanco
-                Rectangle()
-                    .fill(squareColor)
-                    .frame(width: 50, height: 50)
-                    .scaleEffect(squareScale)
-                    .opacity(squareOpacity)
-                    .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
+                if squareOpacity > 0 {
+                    Rectangle()
+                        .fill(squareColor)
+                        .frame(width: 50, height: 50)
+                        .scaleEffect(squareScale)
+                        .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
+                        .drawingGroup()
+                }
                 
                 // Triángulo - Alterna entre blanco y negro
-                Triangle()
-                    .fill(triangleColor)
-                    .frame(width: 50, height: 50)
-                    .scaleEffect(triangleScale)
-                    .opacity(triangleOpacity)
-                    .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
+                if triangleOpacity > 0 {
+                    Triangle()
+                        .fill(triangleColor)
+                        .frame(width: 50, height: 50)
+                        .scaleEffect(triangleScale)
+                        .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
+                        .drawingGroup()
+                }
+
                 
                 // Indicador de estado (opcional, para debug)
                 VStack {
@@ -137,7 +144,7 @@ struct ShapesPrototypeView: View {
         circleOpacity = 1.0
         
         // FASE 1: Círculo comienza a crecer
-        withAnimation(.easeInOut(duration: animationDuration)) {
+        withAnimation(.linear(duration: animationDuration)) {
             circleScale = targetScale
         }
         
@@ -148,14 +155,12 @@ struct ShapesPrototypeView: View {
             squareOpacity = 1.0
             
             // Comenzar animación del cuadrado
-            withAnimation(.easeInOut(duration: animationDuration)) {
+            withAnimation(.linear(duration: animationDuration)) {
                 squareScale = targetScale
             }
             
-            // Reducir opacidad del círculo
-            withAnimation(.easeOut(duration: animationDuration * 0.5)) {
-                circleOpacity = 0.2
-            }
+            // Ocultar el círculo inmediatamente (sin degradado)
+            circleOpacity = 0.0
         }
         
         // FASE 3: A la mitad del cuadrado (50%), aparece el triángulo
@@ -165,19 +170,12 @@ struct ShapesPrototypeView: View {
             triangleOpacity = 1.0
             
             // Comenzar animación del triángulo
-            withAnimation(.easeInOut(duration: animationDuration)) {
+            withAnimation(.linear(duration: animationDuration)) {
                 triangleScale = targetScale
             }
             
-            // Reducir opacidad del cuadrado
-            withAnimation(.easeOut(duration: animationDuration * 0.5)) {
-                squareOpacity = 0.2
-            }
-            
-            // Desvanecer el círculo completamente
-            withAnimation(.easeOut(duration: 0.3)) {
-                circleOpacity = 0.0
-            }
+            // Ocultar el cuadrado inmediatamente (sin degradado)
+            squareOpacity = 0.0
         }
         
         // FASE 4: A la mitad del triángulo (50%), vuelve a aparecer el círculo
@@ -185,13 +183,10 @@ struct ShapesPrototypeView: View {
             // Incrementar el contador de ciclos para alternar colores
             cycleCount += 1
             
-            // Desvanecer cuadrado y triángulo progresivamente
-            withAnimation(.easeOut(duration: animationDuration * 0.5)) {
-                squareOpacity = 0.0
-                triangleOpacity = 0.2
-            }
+            // Ocultar el triángulo inmediatamente (sin degradado)
+            triangleOpacity = 0.0
             
-            // Reiniciar el ciclo con el círculo
+            // Reiniciar el ciclo con el círculo inmediatamente
             startInfiniteCycle(for: size)
         }
     }
