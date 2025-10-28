@@ -4,11 +4,12 @@ Una aplicación SwiftUI que demuestra una biblioteca completa de animaciones reu
 
 ## 📋 Descripción General
 
-**TestViews** es una aplicación educativa que presenta diferentes técnicas de animación en SwiftUI organizadas en tres vistas principales:
+**TestViews** es una aplicación educativa que presenta diferentes técnicas de animación en SwiftUI organizadas en cuatro vistas principales:
 
 1. **Comparativa** - Comparación directa entre diferentes tipos de contenido animado (SF Symbols, imágenes PNG, formas)
 2. **Galería** - Catálogo completo de 10 animaciones con soporte para iOS 16 y 17+
-3. **Prototipo** - Escena optimizada con estrellas parpadeantes generadas asíncronamente y objetos flotantes con CADisplayLink
+3. **Estrellas** - Escena optimizada con estrellas parpadeantes generadas asíncronamente y objetos flotantes con CADisplayLink
+4. **Formas** - Animaciones cíclicas secuenciales de círculo, cuadrado y triángulo con efectos de crecimiento
 
 ## ✨ Características Principales
 
@@ -42,7 +43,8 @@ TestViews/
 │   ├── ComparisonView.swift        # Vista de comparación directa
 │   ├── GalleryView.swift           # Galería con modelo Identifiable
 │   ├── OptimizedPrototypeView.swift # Escena optimizada con CADisplayLink
-│   └── ContentView.swift           # Navegación principal con 3 tabs
+│   ├── ShapesPrototypeView.swift   # Animaciones cíclicas de formas geométricas
+│   └── ContentView.swift           # Navegación principal con 4 tabs
 ├── TestViewsTests/
 │   └── TestViewsTests.swift        # Tests unitarios básicos
 └── Assets.xcassets/
@@ -112,9 +114,11 @@ AnimationLibrary.AppearDisappearView()
 AnimationLibrary.ReplaceView(firstIcon: "star.fill", secondIcon: "heart.fill")
 ```
 
-## 🎭 Vista Prototipo - Escena Inmersiva
+## 🎭 Vistas Prototipo
 
-La vista prototipo presenta una escena compleja con:
+### Vista Estrellas - Escena Inmersiva
+
+La vista de estrellas presenta una escena compleja con:
 
 ### ✨ Estrellas Parpadeantes
 - **Generación inteligente**: Algoritmo de posicionamiento que evita solapamientos
@@ -129,6 +133,33 @@ La vista prototipo presenta una escena compleja con:
 ### 🎬 Gestión de Escena
 - **Ciclo de vida**: Aparición gradual, visibilidad sostenida, desaparición suave
 - **Gestión de memoria**: Limpieza automática de recursos al salir de la vista
+
+### Vista Formas - Animaciones Secuenciales
+
+La vista de formas presenta animaciones cíclicas y secuenciales:
+
+#### ⭕ Círculo (Primera fase)
+- **Inicio**: Aparece en el centro con escala mínima
+- **Crecimiento**: Se expande hasta cubrir toda la pantalla
+- **Gradiente**: Azul a cyan
+- **Duración**: 3 segundos
+
+#### ⬛ Cuadrado (Segunda fase)
+- **Trigger**: Aparece cuando el círculo está al 50%
+- **Comportamiento**: Misma animación de crecimiento que el círculo
+- **Gradiente**: Púrpura a rosa
+- **Superposición**: El círculo se atenúa para mejor visualización
+
+#### 🔺 Triángulo (Tercera fase)
+- **Trigger**: Aparece cuando el cuadrado está al 50%
+- **Comportamiento**: Crecimiento hasta cubrir la pantalla
+- **Gradiente**: Naranja a amarillo
+- **Forma**: Triángulo equilátero personalizado
+
+#### 🔄 Ciclo Continuo
+- **Reinicio automático**: Al completarse todas las formas, fade out y reinicio
+- **Indicadores visuales**: Símbolos en la parte inferior muestran el estado de cada forma
+- **Timing preciso**: Secuenciación controlada con DispatchQueue
 
 ## 🧪 Testing
 
