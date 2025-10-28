@@ -163,11 +163,18 @@ La vista de formas presenta un ciclo infinito monocromático:
 - **Reinicio automático**: Cuando el triángulo está al 50%, vuelve a aparecer el círculo
 - **Secuencia**: Círculo Blanco → Cuadrado Negro → Triángulo Blanco → Círculo Negro → ...
 - **Colores opuestos**: Cada forma es del color contrario a la anterior para máxima visibilidad
-- **Regla 100%**: Cada forma al 100% cubre toda la pantalla con su color
-- **Regla 50%**: Al 50% (pantalla medio llena) aparece la siguiente forma en color opuesto
+- **Regla 100%**: Cada forma crece completamente hasta cubrir el 100% de la pantalla antes de desaparecer
+- **Regla 50%**: Al 50% de una forma (pantalla medio llena) aparece la siguiente en color opuesto
+- **Solapamiento**: Las formas se superponen - la nueva crece mientras la anterior termina de cubrir
+- **Timing correcto**: 
+  - t=0s: Círculo inicia
+  - t=1.5s: Cuadrado aparece (círculo al 50%)
+  - t=3s: Círculo desaparece (100% completo), cuadrado al 50%
+  - t=3s: Triángulo aparece (cuadrado al 50%)
+  - t=4.5s: Cuadrado desaparece (100% completo), triángulo al 50%
+  - t=4.5s: Círculo reaparece con color invertido
 - **Indicadores visuales**: Símbolos en la parte inferior muestran el estado de cada forma
-- **Sin interrupciones**: Transición fluida sin fade out completo
-- **Timing preciso**: Secuenciación controlada con DispatchQueue
+- **Sin interrupciones**: Las formas completan su ciclo antes de desaparecer
 
 #### 🎯 Optimizaciones de Renderizado
 - **Colores sólidos**: Sin gradientes ni efectos de luz, solo blanco y negro puros

@@ -147,51 +147,57 @@ struct ShapesPrototypeView: View {
         circleScale = 0.01
         circleOpacity = 1.0
         
-        // FASE 1: Círculo comienza a crecer
+        // FASE 1: Círculo comienza a crecer (0% a 100% en 3 segundos)
         withAnimation(.linear(duration: animationDuration)) {
             circleScale = targetScale
         }
         
-        // FASE 2: A la mitad del círculo (50%), aparece el cuadrado
+        // FASE 2: A la mitad del círculo (50% = 1.5s), aparece el cuadrado
         DispatchQueue.main.asyncAfter(deadline: .now() + animationDuration * 0.5) {
             // Resetear y hacer visible el cuadrado
             squareScale = 0.01
             squareOpacity = 1.0
             
-            // Comenzar animación del cuadrado
+            // Comenzar animación del cuadrado (0% a 100% en 3 segundos)
             withAnimation(.linear(duration: animationDuration)) {
                 squareScale = targetScale
             }
-            
-            // Ocultar el círculo inmediatamente (sin degradado)
+        }
+        
+        // FASE 2.5: Cuando el círculo llegue al 100% (3s), ocultarlo
+        DispatchQueue.main.asyncAfter(deadline: .now() + animationDuration) {
             circleOpacity = 0.0
         }
         
-        // FASE 3: A la mitad del cuadrado (50%), aparece el triángulo
-        DispatchQueue.main.asyncAfter(deadline: .now() + animationDuration) {
+        // FASE 3: A la mitad del cuadrado (50% desde su inicio = 3s totales), aparece el triángulo
+        DispatchQueue.main.asyncAfter(deadline: .now() + animationDuration + animationDuration * 0.5) {
             // Resetear y hacer visible el triángulo
             triangleScale = 0.01
             triangleOpacity = 1.0
             
-            // Comenzar animación del triángulo
+            // Comenzar animación del triángulo (0% a 100% en 3 segundos)
             withAnimation(.linear(duration: animationDuration)) {
                 triangleScale = targetScale
             }
-            
-            // Ocultar el cuadrado inmediatamente (sin degradado)
+        }
+        
+        // FASE 3.5: Cuando el cuadrado llegue al 100% (4.5s totales), ocultarlo
+        DispatchQueue.main.asyncAfter(deadline: .now() + animationDuration + animationDuration) {
             squareOpacity = 0.0
         }
         
-        // FASE 4: A la mitad del triángulo (50%), vuelve a aparecer el círculo
-        DispatchQueue.main.asyncAfter(deadline: .now() + animationDuration * 1.5) {
+        // FASE 4: A la mitad del triángulo (50% desde su inicio = 4.5s totales), vuelve a aparecer el círculo
+        DispatchQueue.main.asyncAfter(deadline: .now() + animationDuration + animationDuration + animationDuration * 0.5) {
             // Incrementar el contador de ciclos para alternar colores
             cycleCount += 1
             
-            // Ocultar el triángulo inmediatamente (sin degradado)
-            triangleOpacity = 0.0
-            
             // Reiniciar el ciclo con el círculo inmediatamente
             startInfiniteCycle(for: size)
+        }
+        
+        // FASE 4.5: Cuando el triángulo llegue al 100% (6s totales), ocultarlo
+        DispatchQueue.main.asyncAfter(deadline: .now() + animationDuration + animationDuration + animationDuration) {
+            triangleOpacity = 0.0
         }
     }
 }
