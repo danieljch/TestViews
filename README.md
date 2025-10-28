@@ -134,31 +134,34 @@ La vista de estrellas presenta una escena compleja con:
 - **Ciclo de vida**: Aparición gradual, visibilidad sostenida, desaparición suave
 - **Gestión de memoria**: Limpieza automática de recursos al salir de la vista
 
-### Vista Formas - Animaciones Secuenciales
+### Vista Formas - Animaciones Secuenciales Infinitas
 
-La vista de formas presenta animaciones cíclicas y secuenciales:
+La vista de formas presenta un ciclo infinito monocromático:
 
-#### ⭕ Círculo (Primera fase)
+#### ⚪ Círculo (Primera fase)
 - **Inicio**: Aparece en el centro con escala mínima
 - **Crecimiento**: Se expande hasta cubrir toda la pantalla
-- **Gradiente**: Azul a cyan
+- **Color**: Blanco (alterna con negro en ciclos posteriores)
 - **Duración**: 3 segundos
 
 #### ⬛ Cuadrado (Segunda fase)
 - **Trigger**: Aparece cuando el círculo está al 50%
 - **Comportamiento**: Misma animación de crecimiento que el círculo
-- **Gradiente**: Púrpura a rosa
+- **Color**: Negro (alterna con blanco en ciclos posteriores)
 - **Superposición**: El círculo se atenúa para mejor visualización
 
-#### 🔺 Triángulo (Tercera fase)
+#### ⚪ Triángulo (Tercera fase)
 - **Trigger**: Aparece cuando el cuadrado está al 50%
 - **Comportamiento**: Crecimiento hasta cubrir la pantalla
-- **Gradiente**: Naranja a amarillo
+- **Color**: Blanco (alterna con negro en ciclos posteriores)
 - **Forma**: Triángulo equilátero personalizado
 
-#### 🔄 Ciclo Continuo
-- **Reinicio automático**: Al completarse todas las formas, fade out y reinicio
+#### 🔄 Ciclo Verdaderamente Infinito
+- **Reinicio automático**: Cuando el triángulo está al 50%, vuelve a aparecer el círculo
+- **Secuencia**: Círculo → Cuadrado → Triángulo → Círculo → ...
+- **Alternancia de colores**: Cada ciclo completo invierte los colores (blanco↔negro)
 - **Indicadores visuales**: Símbolos en la parte inferior muestran el estado de cada forma
+- **Sin interrupciones**: Transición fluida sin fade out completo
 - **Timing preciso**: Secuenciación controlada con DispatchQueue
 
 ## 🧪 Testing
